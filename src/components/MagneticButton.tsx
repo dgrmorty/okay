@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode, type MouseEvent } from "react";
+import { useRef, useState, useEffect, type ReactNode, type MouseEvent } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
 interface Props {
@@ -15,20 +15,23 @@ export default function MagneticButton({
   strength = 0.3,
 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const [canHover, setCanHover] = useState(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+
+  useEffect(() => {
+    setCanHover(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  }, []);
 
   const springConfig = { stiffness: 200, damping: 20 };
   const springX = useSpring(x, springConfig);
   const springY = useSpring(y, springConfig);
 
   const handleMouse = (e: MouseEvent) => {
-    if (!ref.current) return;
+    if (!canHover || !ref.current) return;
     const rect = ref.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    x.set((e.clientX - centerX) * strength);
-    y.set((e.clientY - centerY) * strength);
+    x.set((e.clientX - rect.left - rect.width / 2) * strength);
+    y.set((e.clientY - rect.top - rect.height / 2) * strength);
   };
 
   const handleLeave = () => {
@@ -41,7 +44,7 @@ export default function MagneticButton({
       ref={ref}
       onMouseMove={handleMouse}
       onMouseLeave={handleLeave}
-      style={{ x: springX, y: springY }}
+      style={canHover ? { x: springX, y: springY } : undefined}
       className={`inline-block ${className}`}
     >
       {children}
