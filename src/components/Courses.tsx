@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import AnimatedSection from "./AnimatedSection";
 import TiltCard from "./TiltCard";
 import CourseModal from "./CourseModal";
@@ -90,14 +91,21 @@ export default function Courses() {
                 <TiltCard className="h-full" tiltAmount={4}>
                   <button
                     onClick={() => setSelected(course)}
-                    className="relative w-full h-full text-left overflow-hidden rounded-2xl p-6 sm:p-8 lg:p-10 border border-white/[0.04] hover:border-white/[0.08] bg-surface-raised/50 transition-all duration-700 group"
+                    className="relative w-full h-full text-left overflow-hidden rounded-2xl border border-white/[0.04] hover:border-white/[0.08] transition-all duration-700 group"
                   >
-                    <div
-                      className="absolute -top-32 -right-32 w-64 h-64 rounded-full opacity-0 group-hover:opacity-100 blur-[80px] transition-opacity duration-1000"
-                      style={{ background: course.glowColor }}
-                    />
+                    {/* Background image — darkened like CTA video */}
+                    <div className="absolute inset-0">
+                      <Image
+                        src={course.modalImage}
+                        alt=""
+                        fill
+                        className="object-cover transition-transform duration-1000 group-hover:scale-[1.03]"
+                      />
+                      <div className="absolute inset-0 bg-surface/80 group-hover:bg-surface/70 transition-colors duration-700" />
+                      <div className={`absolute inset-0 bg-gradient-to-br ${course.gradient} opacity-[0.04] group-hover:opacity-[0.08] transition-opacity duration-700`} />
+                    </div>
 
-                    <div className="relative z-10">
+                    <div className="relative z-10 p-6 sm:p-8 lg:p-10">
                       <div className="flex items-start justify-between mb-5 sm:mb-8">
                         <div className="flex items-center gap-3 sm:gap-4">
                           <div
@@ -140,6 +148,7 @@ export default function Courses() {
                       </div>
                     </div>
                   </button>
+
                 </TiltCard>
               </AnimatedSection>
             ))}
